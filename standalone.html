@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Spider-Man: Brand New Day — The ultimate fan hub. Track Spidey, create comics, join the community. July 31, 2026.">
+<meta name="theme-color" content="#1A1A1A">
+<title>SPIDER-MAN: BRAND NEW DAY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Bebas+Neue&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E62429; --red-dark: #B71C1C; --blue: #0066CC; --blue-dark: #004C99;
+  --gold: #FFD700; --bg: #0D0D0D; --bg-secondary: #1A1A1A; --bg-tertiary: #2D2D2D;
+  --text: #F5F5F5; --text-muted: #999;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-comic: 'Bangers', cursive;
+  --font-marker: 'Permanent Marker', cursive;
+  --font-body: 'Inter', sans-serif;
+  --shadow-red: 0 0 30px rgba(230,36,41,0.4);
+  --shadow-blue: 0 0 30px rgba(0,102,204,0.4);
+  --shadow-gold: 0 0 20px rgba(255,215,0,0.3);
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--red) var(--bg); }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--red); border-radius: 4px; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+::selection { background: var(--red); color: #fff; }
+a { color: inherit; }
+
+#bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* Header */
+.header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(13,13,13,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(230,36,41,0.2); padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; transition: transform 0.3s ease; }
+.header.hidden { transform: translateY(-100%); }
+.header__logo { font-family: var(--font-display); font-size: 1.4rem; letter-spacing: 0.08em; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; line-height: 1; }
+.header__logo .red { color: var(--red); }
+.header__logo .gold { color: var(--gold); font-size: 0.55rem; display: block; letter-spacing: 0.2em; }
+.header__nav { display: flex; gap: 1.5rem; align-items: center; list-style: none; }
+.header__nav a { color: var(--text-muted); text-decoration: none; font-family: var(--font-display); font-size: 0.95rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; position: relative; }
+.header__nav a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: var(--red); transition: width 0.2s; }
+.header__nav a:hover { color: var(--text); }
+.header__nav a:hover::after { width: 100%; }
+.header__spider-sense { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 0.75rem; color: var(--text-muted); }
+.sense-indicator { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: sense-pulse 2s infinite; }
+@keyframes sense-pulse { 0%,100%{box-shadow:0 0 4px var(--red)} 50%{box-shadow:0 0 16px var(--red),0 0 32px var(--red)} }
+.header__toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 0.5rem; }
+.header__toggle span { width: 24px; height: 2px; background: var(--text); transition: 0.2s; }
+
+/* Hero */
+.hero { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6rem 2rem; z-index: 1; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 50%, rgba(230,36,41,0.1) 0%, transparent 50%), radial-gradient(ellipse at 70% 50%, rgba(0,102,204,0.1) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(255,215,0,0.05) 0%, transparent 40%); z-index: -1; }
+.hero::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 4px 4px; z-index: -1; opacity: 0.5; }
+.hero__content { max-width: 900px; }
+.hero__tagline { font-family: var(--font-display); font-size: clamp(1rem, 3vw, 1.5rem); letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 1rem; }
+.hero__title { font-family: var(--font-display); font-size: clamp(3rem, 8vw, 8rem); letter-spacing: 0.05em; line-height: 1; margin-bottom: 0.5rem; animation: chromaticShift 3s infinite; }
+.hero__title .red { color: var(--red); text-shadow: var(--shadow-red); }
+.hero__title .blue { color: var(--blue); text-shadow: var(--shadow-blue); }
+.hero__subtitle { font-family: var(--font-display); font-size: clamp(1.5rem, 4vw, 3rem); color: var(--gold); letter-spacing: 0.1em; margin-bottom: 1rem; text-shadow: var(--shadow-gold); }
+.hero__release { font-size: 1rem; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 2rem; }
+.hero__cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+@keyframes chromaticShift { 0%,100%{text-shadow:2px 0 0 rgba(230,36,41,0.5),-2px 0 0 rgba(0,102,204,0.5)} 50%{text-shadow:-2px 0 0 rgba(230,36,41,0.5),2px 0 0 rgba(0,102,204,0.5)} }
+@keyframes glitch { 0%,100%{transform:translate(0)} 20%{transform:translate(-4px,2px)} 40%{transform:translate(4px,-2px)} 60%{transform:translate(-2px,4px)} 80%{transform:translate(2px,-4px)} }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.9rem 1.8rem; font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.1em; text-transform: uppercase; border: none; cursor: pointer; text-decoration: none; position: relative; overflow: hidden; transition: all 0.3s; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.btn--primary { background: var(--red); color: #fff; box-shadow: var(--shadow-red); }
+.btn--primary:hover { background: #FF2D33; transform: translateY(-2px); box-shadow: 0 0 40px rgba(230,36,41,0.6); }
+.btn--secondary { background: transparent; color: var(--text); border: 2px solid var(--blue); }
+.btn--secondary:hover { background: var(--blue); transform: translateY(-2px); box-shadow: 0 0 40px rgba(0,102,204,0.6); }
+.btn--gold { background: transparent; color: var(--gold); border: 2px solid var(--gold); }
+.btn--gold:hover { background: var(--gold); color: var(--bg); transform: translateY(-2px); box-shadow: var(--shadow-gold); }
+.btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.1); border-radius: 50%; transform: translate(-50%,-50%); transition: 0.6s; }
+.btn:active::after { width: 300px; height: 300px; }
+
+/* Sightings counter */
+.sightings-counter { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; background: rgba(13,13,13,0.8); border: 1px solid rgba(230,36,41,0.3); border-radius: 4px; font-family: var(--font-display); font-size: 0.95rem; margin-top: 1.5rem; }
+.sightings-counter .count { color: var(--red); font-size: 1.5rem; font-weight: 900; }
+
+/* Sections */
+.section { position: relative; padding: 5rem 2rem; z-index: 1; }
+.section__header { text-align: center; margin-bottom: 3rem; }
+.section__icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.section__title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: 0.08em; text-transform: uppercase; display: inline-block; }
+.section__title::after { content: ''; display: block; width: 60%; height: 3px; background: linear-gradient(90deg, var(--red), var(--blue)); margin: 0.5rem auto 0; }
+.section__subtitle { color: var(--text-muted); font-size: 0.9rem; letter-spacing: 0.1em; margin-top: 0.5rem; }
+
+/* Tracker */
+.tracker { background: var(--bg-secondary); border-top: 1px solid rgba(230,36,41,0.1); border-bottom: 1px solid rgba(230,36,41,0.1); }
+.tracker__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; max-width: 1200px; margin: 0 auto; }
+.tracker__map { position: relative; background: var(--bg-tertiary); border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; border: 1px solid rgba(0,102,204,0.3); box-shadow: var(--shadow-blue); }
+.tracker__map canvas { width: 100%; height: 100%; display: block; }
+.tracker__feed { background: var(--bg-tertiary); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(230,36,41,0.2); max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.6rem; }
+.tracker__feed-title { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.08em; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.5rem; margin-bottom: 0.25rem; display: flex; align-items: center; justify-content: space-between; }
+.live-dot { width: 8px; height: 8px; background: #0F0; border-radius: 50%; animation: sense-pulse 1.5s infinite; }
+.sighting-card { background: rgba(255,255,255,0.03); border-left: 3px solid var(--red); padding: 0.65rem 1rem; border-radius: 0 8px 8px 0; font-size: 0.8rem; transition: transform 0.2s; }
+.sighting-card:hover { transform: translateX(4px); }
+.sighting-card__location { font-family: var(--font-display); letter-spacing: 0.05em; }
+.sighting-card__time { color: var(--text-muted); font-size: 0.7rem; }
+.sighting-card__desc { color: var(--text-muted); margin-top: 0.2rem; }
+
+/* Countdown */
+.countdown { margin-top: 1.5rem; text-align: center; padding: 1.5rem; background: linear-gradient(135deg, rgba(230,36,41,0.1), rgba(0,102,204,0.1)); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); }
+.countdown__title { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 0.1em; margin-bottom: 1rem; color: var(--gold); }
+.countdown__grid { display: flex; gap: 1rem; justify-content: center; }
+.countdown__item { text-align: center; min-width: 56px; }
+.countdown__number { font-family: var(--font-display); font-size: 2rem; line-height: 1; }
+.countdown__label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* Comic Creator */
+.comic-creator { position: relative; }
+.comic-creator::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(230,36,41,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,102,204,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; }
+.creator__grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+.creator__canvas-area { background: #fff; border-radius: 12px; aspect-ratio: 4/3; position: relative; overflow: hidden; border: 3px solid var(--bg-tertiary); box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+.creator__canvas { width: 100%; height: 100%; display: block; }
+.creator__overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: flex; align-items: flex-start; justify-content: flex-start; padding: 1rem; font-family: var(--font-comic); font-size: 2.5rem; color: #000; text-shadow: 3px 3px 0 #E62429; opacity: 0; transition: opacity 0.2s; }
+.creator__overlay.on { opacity: 1; }
+.creator__panel-badge { position: absolute; top: 8px; right: 8px; font-family: var(--font-display); font-size: 0.65rem; color: rgba(0,0,0,0.5); background: rgba(255,255,255,0.85); padding: 2px 8px; border-radius: 4px; }
+.creator__tools { background: var(--bg-tertiary); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+.creator__tools h3 { font-family: var(--font-display); letter-spacing: 0.08em; margin-bottom: 1rem; }
+.creator__group { margin-bottom: 0.85rem; }
+.creator__group label { display: block; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.35rem; }
+.creator__group input, .creator__group select { width: 100%; padding: 0.55rem; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: var(--text); border-radius: 6px; font-family: var(--font-body); font-size: 0.85rem; }
+.creator__group input:focus, .creator__group select:focus { outline: none; border-color: var(--red); }
+
+/* SFX pop */
+.sfx-pop { position: fixed; font-family: var(--font-comic); font-size: 4rem; color: var(--red); pointer-events: none; z-index: 9999; animation: sfx-burst 1s ease-out forwards; text-shadow: 3px 3px 0 #000, -1px -1px 0 var(--gold); }
+@keyframes sfx-burst { 0%{opacity:1;transform:translate(-50%,-50%) scale(0.5) rotate(-10deg)} 50%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(5deg)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.5) rotate(0deg) translateY(-60px)} }
+
+/* Social Feed */
+.social-feed { background: var(--bg-secondary); border-top: 1px solid rgba(0,102,204,0.1); border-bottom: 1px solid rgba(0,102,204,0.1); }
+.feed__grid { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+.feed__main { background: var(--bg-tertiary); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
+.feed__tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.feed__tab { flex: 1; padding: 0.85rem; text-align: center; font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.08em; color: var(--text-muted); cursor: pointer; transition: all 0.2s; border: none; background: none; }
+.feed__tab.active { color: var(--text); background: rgba(230,36,41,0.1); }
+.feed__tab.active::after { content: ''; position: absolute; bottom: 0; left: 20%; right: 20%; height: 2px; background: var(--red); }
+.feed__posts { max-height: 480px; overflow-y: auto; padding: 0.75rem; }
+.post { padding: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.03); transition: background 0.2s; }
+.post:hover { background: rgba(255,255,255,0.02); }
+.post__header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+.post__avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--red), var(--blue)); display: flex; align-items: center; justify-content: center; font-family: var(--font-comic); font-size: 0.75rem; flex-shrink: 0; }
+.post__user { font-weight: 600; font-size: 0.85rem; }
+.post__handle { color: var(--text-muted); font-size: 0.7rem; }
+.post__time { color: var(--text-muted); font-size: 0.65rem; margin-left: auto; }
+.post__content { font-size: 0.85rem; margin-bottom: 0.6rem; }
+.post__actions { display: flex; gap: 1.25rem; }
+.post__action { display: flex; align-items: center; gap: 0.3rem; color: var(--text-muted); font-size: 0.75rem; cursor: pointer; transition: color 0.2s; background: none; border: none; }
+.post__action:hover { color: var(--red); }
+.post__action.liked { color: var(--red); }
+.feed__sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+.sidebar-block { background: var(--bg-tertiary); border-radius: 12px; padding: 1.15rem; border: 1px solid rgba(255,255,255,0.05); }
+.sidebar-block h3 { font-family: var(--font-display); letter-spacing: 0.08em; font-size: 0.95rem; margin-bottom: 0.85rem; padding-bottom: 0.4rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.trending-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.02); font-size: 0.8rem; }
+.trending-item__rank { font-family: var(--font-display); font-size: 1.1rem; color: var(--text-muted); min-width: 20px; }
+.trending-item__count { font-size: 0.65rem; color: var(--red); margin-left: auto; }
+.fan-of-day { text-align: center; }
+.fan-of-day__avatar { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 0.6rem; border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; background: linear-gradient(135deg, var(--red), var(--blue)); }
+.fan-of-day__name { font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.05em; }
+
+/* Character Showcase */
+.showcase__grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; }
+.char-card { position: relative; background: var(--bg-secondary); border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); border: 1px solid rgba(255,255,255,0.05); }
+.char-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-red); }
+.char-card__img { width: 100%; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; font-size: 5rem; position: relative; overflow: hidden; }
+.char-card__img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 60%, var(--bg-secondary)); }
+.char-card:hover .char-emoji { transform: scale(1.08) rotate(-3deg); }
+.char-emoji { transition: transform 0.3s; }
+.char-card__info { padding: 1.1rem; }
+.char-card__name { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 0.05em; margin-bottom: 0.15rem; }
+.char-card__actor { color: var(--text-muted); font-size: 0.75rem; margin-bottom: 0.5rem; }
+.char-card__details { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; max-height: 0; overflow: hidden; transition: max-height 0.4s; }
+.char-card:hover .char-card__details { max-height: 200px; }
+.char-card__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
+.char-card__tag { font-size: 0.6rem; padding: 0.15rem 0.5rem; border-radius: 100px; background: rgba(230,36,41,0.15); color: var(--red); font-family: var(--font-display); letter-spacing: 0.05em; }
+.char-card--spidey { border-top: 3px solid var(--red); }
+.char-card--spidey .char-card__img { background: linear-gradient(135deg, #B71C1C20, #0066CC20); }
+.char-card--scorpion { border-top: 3px solid #00AA00; }
+.char-card--mj { border-top: 3px solid var(--gold); }
+.char-card--banner { border-top: 3px solid #7B2FBE; }
+.char-card--punisher { border-top: 3px solid #888; }
+
+/* Community */
+.community { background: var(--bg-secondary); }
+.community__grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.gallery { background: var(--bg-tertiary); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+.gallery h3 { font-family: var(--font-display); letter-spacing: 0.08em; margin-bottom: 1rem; }
+.gallery__viewport { position: relative; aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; margin-bottom: 0.75rem; background: var(--bg); }
+.gallery__slide { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; opacity: 0; transition: opacity 0.5s; }
+.gallery__slide.active { opacity: 1; }
+.gallery__nav { display: flex; gap: 0.4rem; justify-content: center; }
+.gallery__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); cursor: pointer; transition: all 0.2s; border: none; }
+.gallery__dot.active { background: var(--red); transform: scale(1.3); }
+.community__side { display: flex; flex-direction: column; gap: 1.25rem; }
+.submit-form, .poll { background: var(--bg-tertiary); border-radius: 16px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.05); }
+.submit-form h3, .poll h3 { font-family: var(--font-display); letter-spacing: 0.08em; margin-bottom: 0.85rem; }
+.submit-form input, .submit-form textarea { width: 100%; padding: 0.65rem; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); color: var(--text); border-radius: 8px; font-family: var(--font-body); margin-bottom: 0.6rem; font-size: 0.85rem; }
+.submit-form textarea { min-height: 70px; resize: vertical; }
+.submit-form input:focus, .submit-form textarea:focus { outline: none; border-color: var(--blue); }
+.file-upload { border: 2px dashed rgba(255,255,255,0.15); border-radius: 8px; padding: 1.25rem; text-align: center; cursor: pointer; transition: border-color 0.2s; margin-bottom: 0.6rem; color: var(--text-muted); font-size: 0.8rem; }
+.file-upload:hover { border-color: var(--red); }
+.file-upload input { display: none; }
+.poll__option { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.7rem; background: var(--bg); border-radius: 8px; margin-bottom: 0.4rem; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; font-size: 0.8rem; }
+.poll__option:hover { border-color: var(--blue); background: rgba(0,102,204,0.05); }
+.poll__option.voted { border-color: var(--red); }
+.poll__bar { flex: 1; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+.poll__fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--blue)); border-radius: 3px; transition: width 0.8s; }
+.poll__pct { font-size: 0.7rem; color: var(--text-muted); min-width: 30px; text-align: right; }
+
+/* Footer */
+.footer { background: var(--bg); border-top: 1px solid rgba(230,36,41,0.2); padding: 3rem 2rem; text-align: center; position: relative; z-index: 1; }
+.footer__release { font-family: var(--font-display); font-size: clamp(1.1rem, 3vw, 1.6rem); letter-spacing: 0.1em; color: var(--gold); margin-bottom: 1.25rem; text-shadow: var(--shadow-gold); }
+.footer__social { display: flex; gap: 1.25rem; justify-content: center; margin-bottom: 1.5rem; }
+.footer__social-link { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; text-decoration: none; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); border: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); }
+.footer__social-link:hover { transform: translateY(-4px); background: var(--red); border-color: var(--red); color: #fff; box-shadow: var(--shadow-red); }
+.footer__credits { color: var(--text-muted); font-size: 0.7rem; line-height: 1.8; }
+.footer__egg { position: absolute; bottom: 16px; right: 16px; width: 14px; height: 14px; cursor: pointer; opacity: 0.15; transition: opacity 0.2s; font-size: 0.7rem; }
+.footer__egg:hover { opacity: 0.9; }
+
+/* Easter egg modal */
+.egg-panel { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,0.95); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+.egg-panel.on { opacity: 1; pointer-events: all; }
+.egg-panel__close { position: absolute; top: 2rem; right: 2rem; background: none; border: none; color: var(--text); font-size: 2rem; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; transition: background 0.2s; }
+.egg-panel__close:hover { background: rgba(255,255,255,0.1); }
+.egg-panel__content { max-width: 600px; text-align: center; padding: 2rem; }
+.egg-panel__content h2 { font-family: var(--font-display); font-size: 2.5rem; color: var(--red); margin-bottom: 1rem; }
+.egg-panel__content p { color: var(--text-muted); line-height: 1.8; }
+
+/* Spidey-alert toast */
+.spidey-alert { position: fixed; bottom: 2rem; right: 2rem; z-index: 10001; background: var(--bg-secondary); border: 2px solid var(--red); border-radius: 12px; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 0 30px rgba(230,36,41,0.5); transform: translateX(130%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.spidey-alert.show { transform: translateX(0); }
+
+/* Reveal on scroll */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .tracker__grid, .feed__grid, .creator__grid, .community__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .header__nav { display: none; }
+  .header__toggle { display: flex; }
+  .header__nav.open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(13,13,13,0.98); backdrop-filter: blur(20px); padding: 1.5rem; border-bottom: 1px solid rgba(230,36,41,0.2); gap: 1rem; }
+  .showcase__grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .hero__cta { flex-direction: column; align-items: center; }
+  .section { padding: 3rem 1rem; }
+  .countdown__grid { gap: 0.5rem; }
+}
+@media (max-width: 480px) {
+  .hero__title { font-size: 2.5rem; }
+  .showcase__grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <a href="#" class="header__logo">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+      <ellipse cx="16" cy="10" rx="5" ry="3" fill="#E62429"/>
+      <ellipse cx="16" cy="24" rx="6" ry="3.5" fill="#E62429"/>
+      <line x1="11" y1="12" x2="11" y2="22" stroke="#0066CC" stroke-width="2"/>
+      <line x1="21" y1="12" x2="21" y2="22" stroke="#0066CC" stroke-width="2"/>
+      <line x1="8" y1="10" x2="12" y2="10" stroke="#0066CC" stroke-width="1.5"/>
+      <line x1="20" y1="10" x2="24" y2="10" stroke="#0066CC" stroke-width="1.5"/>
+      <line x1="7" y1="22" x2="11" y2="24" stroke="#0066CC" stroke-width="1.5"/>
+      <line x1="21" y1="24" x2="25" y2="22" stroke="#0066CC" stroke-width="1.5"/>
+    </svg>
+    <span><span class="red">SPIDER-MAN</span><span class="gold">BRAND NEW DAY</span></span>
+  </a>
+  <nav>
+    <ul class="header__nav" id="main-nav">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#tracker">Tracker</a></li>
+      <li><a href="#creator">Create</a></li>
+      <li><a href="#feed">Feed</a></li>
+      <li><a href="#showcase">Cast</a></li>
+      <li><a href="#community">Community</a></li>
+    </ul>
+  </nav>
+  <div class="header__spider-sense">
+    <div class="sense-indicator"></div>
+    <span id="sense-status">ACTIVE</span>
+  </div>
+  <button class="header__toggle" id="nav-toggle" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero__content">
+    <p class="hero__tagline">Be Greater Than Before</p>
+    <h1 class="hero__title"><span class="red">SPIDER</span><span class="blue">-MAN</span></h1>
+    <h2 class="hero__subtitle">BRAND NEW DAY</h2>
+    <p class="hero__release">Exclusively in Theatres — July 31, 2026</p>
+    <div class="hero__cta">
+      <button class="btn btn--primary" id="activate-spider-sense">🕷️ Activate Spider-Sense</button>
+      <a href="#tracker" class="btn btn--secondary">📡 Track Spidey</a>
+      <a href="#creator" class="btn btn--gold">🎨 Create Your Comic</a>
+    </div>
+    <div class="sightings-counter">
+      <span>🕸️ Sightings Today:</span>
+      <span class="count" id="sightings-count">1,247</span>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKER -->
+<section class="section tracker" id="tracker">
+  <div class="section__header reveal">
+    <div class="section__icon">📡</div>
+    <h2 class="section__title">SPIDEY-TRACKER</h2>
+    <p class="section__subtitle">Real-time fan sightings across New York City</p>
+  </div>
+  <div class="tracker__grid">
+    <div class="tracker__map reveal" id="tracker-map"><canvas id="map-canvas"></canvas></div>
+    <div class="reveal">
+      <div class="tracker__feed" id="sightings-feed">
+        <div class="tracker__feed-title"><span>🕸️ Live Sightings</span><div class="live-dot"></div></div>
+      </div>
+      <div class="countdown">
+        <div class="countdown__title">🎬 Movie Release Countdown</div>
+        <div class="countdown__grid">
+          <div class="countdown__item"><div class="countdown__number" id="cd-days">00</div><div class="countdown__label">Days</div></div>
+          <div class="countdown__item"><div class="countdown__number" id="cd-hours">00</div><div class="countdown__label">Hours</div></div>
+          <div class="countdown__item"><div class="countdown__number" id="cd-mins">00</div><div class="countdown__label">Minutes</div></div>
+          <div class="countdown__item"><div class="countdown__number" id="cd-secs">00</div><div class="countdown__label">Seconds</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI COMIC CREATOR -->
+<section class="section comic-creator" id="creator">
+  <div class="section__header reveal">
+    <div class="section__icon">🎨</div>
+    <h2 class="section__title">CREATE YOUR SPIDER-VERSE</h2>
+    <p class="section__subtitle">AI-powered comic panel generator — craft your own Spidey story</p>
+  </div>
+  <div class="creator__grid reveal">
+    <div class="creator__canvas-area" id="comic-area">
+      <canvas class="creator__canvas" id="comic-canvas" width="800" height="600"></canvas>
+      <div class="creator__overlay" id="comic-overlay"></div>
+      <div class="creator__panel-badge">PANEL 1</div>
+    </div>
+    <div class="creator__tools">
+      <h3>🎭 Comic Tools</h3>
+      <div class="creator__group">
+        <label>Scene Description</label>
+        <input type="text" id="comic-scene" value="Spider-Man swings through rainy NYC at night" placeholder="Describe your scene...">
+      </div>
+      <div class="creator__group">
+        <label>Dialogue Text</label>
+        <input type="text" id="comic-text" value="With great power..." placeholder="Your dialogue...">
+      </div>
+      <div class="creator__group">
+        <label>Panel Style</label>
+        <select id="comic-style">
+          <option value="classic">Classic Comic</option>
+          <option value="noir">Dark Noir</option>
+          <option value="pop">Pop Art</option>
+          <option value="sketch">Pencil Sketch</option>
+          <option value="neon">Neon Night</option>
+        </select>
+      </div>
+      <div class="creator__group">
+        <label>Sound Effects</label>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button class="btn btn--secondary sfx-btn" data-sfx="POW!" style="padding:0.3rem 0.6rem;font-size:0.75rem;">POW!</button>
+          <button class="btn btn--secondary sfx-btn" data-sfx="BAM!" style="padding:0.3rem 0.6rem;font-size:0.75rem;">BAM!</button>
+          <button class="btn btn--secondary sfx-btn" data-sfx="THWIP!" style="padding:0.3rem 0.6rem;font-size:0.75rem;">THWIP!</button>
+          <button class="btn btn--secondary sfx-btn" data-sfx="WHAM!" style="padding:0.3rem 0.6rem;font-size:0.75rem;">WHAM!</button>
+          <button class="btn btn--secondary sfx-btn" data-sfx="ZOOM!" style="padding:0.3rem 0.6rem;font-size:0.75rem;">ZOOM!</button>
+          <button class="btn btn--secondary sfx-btn" data-sfx="CRASH!" style="padding:0.3rem 0.6rem;font-size:0.75rem;">CRASH!</button>
+        </div>
+      </div>
+      <button class="btn btn--primary" id="gen-comic" style="width:100%;justify-content:center;margin-top:0.5rem;">🎨 Generate Panel</button>
+      <button class="btn btn--secondary" id="export-comic" style="width:100%;justify-content:center;margin-top:0.4rem;">📤 Export Comic</button>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL FEED -->
+<section class="section social-feed" id="feed">
+  <div class="section__header reveal">
+    <div class="section__icon">💬</div>
+    <h2 class="section__title">FAN REACTIONS</h2>
+    <p class="section__subtitle">What the Spider-Verse is saying right now</p>
+  </div>
+  <div class="feed__grid reveal">
+    <div class="feed__main">
+      <div class="feed__tabs">
+        <button class="feed__tab active" data-tab="latest">Latest</button>
+        <button class="feed__tab" data-tab="trending">Trending</button>
+        <button class="feed__tab" data-tab="sightings">Sightings</button>
+      </div>
+      <div class="feed__posts" id="feed-posts"></div>
+    </div>
+    <div class="feed__sidebar">
+      <div class="sidebar-block">
+        <h3>🔥 Trending Topics</h3>
+        <div id="trending-list"></div>
+      </div>
+      <div class="sidebar-block fan-of-day">
+        <h3>🕷️ Spider-Fan of the Day</h3>
+        <div class="fan-of-day__avatar">🕸️</div>
+        <div class="fan-of-day__name" id="fan-of-day">WebHead_42</div>
+        <p style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem;">Most active member today</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTER SHOWCASE -->
+<section class="section" id="showcase">
+  <div class="section__header reveal">
+    <div class="section__icon">🦸</div>
+    <h2 class="section__title">MEET THE CAST</h2>
+    <p class="section__subtitle">Hover to reveal character details</p>
+  </div>
+  <div class="showcase__grid reveal">
+    <div class="char-card char-card--spidey">
+      <div class="char-card__img"><span class="char-emoji">🕷️</span></div>
+      <div class="char-card__info">
+        <h3 class="char-card__name">Spider-Man</h3>
+        <p class="char-card__actor">Tom Holland</p>
+        <p class="char-card__details">Handcrafted suit with raised webbing, larger chest emblem, and external web-shooters. Deeper red fabric, navy blue sections — no Stark tech, pure Parker ingenuity. Inspired by both Raimi and Webb eras.</p>
+        <div class="char-card__tags"><span class="char-card__tag">New Suit</span><span class="char-card__tag">Raised Webbing</span><span class="char-card__tag">External Shooters</span></div>
+      </div>
+    </div>
+    <div class="char-card char-card--scorpion">
+      <div class="char-card__img"><span class="char-emoji">🦂</span></div>
+      <div class="char-card__info">
+        <h3 class="char-card__name">Scorpion</h3>
+        <p class="char-card__actor">Michael Mando</p>
+        <p class="char-card__details">Mac Gargan returns with a military-grade exoskeleton and a deadly mechanical tail. Finally unleashed after years of waiting since the Homecoming post-credits tease.</p>
+        <div class="char-card__tags"><span class="char-card__tag">Exoskeleton</span><span class="char-card__tag">Mechanical Tail</span></div>
+      </div>
+    </div>
+    <div class="char-card char-card--mj">
+      <div class="char-card__img"><span class="char-emoji">👩‍🦰</span></div>
+      <div class="char-card__info">
+        <h3 class="char-card__name">MJ</h3>
+        <p class="char-card__actor">Zendaya</p>
+        <p class="char-card__details">Michelle Jones-Watson returns with rich auburn hair and a post-college adult style. She doesn't remember Peter… but something keeps pulling her closer.</p>
+        <div class="char-card__tags"><span class="char-card__tag">Red Hair</span><span class="char-card__tag">New Styling</span></div>
+      </div>
+    </div>
+    <div class="char-card char-card--banner">
+      <div class="char-card__img"><span class="char-emoji">🧬</span></div>
+      <div class="char-card__info">
+        <h3 class="char-card__name">Bruce Banner</h3>
+        <p class="char-card__actor">Mark Ruffalo</p>
+        <p class="char-card__details">Bruce appears in human form, equipped with the Hulk Inhibitor to suppress transformations. But when Scorpion rampages, can he keep the big guy contained?</p>
+        <div class="char-card__tags"><span class="char-card__tag">Hulk Inhibitor</span><span class="char-card__tag">Inner Conflict</span></div>
+      </div>
+    </div>
+    <div class="char-card char-card--punisher">
+      <div class="char-card__img"><span class="char-emoji">💀</span></div>
+      <div class="char-card__info">
+        <h3 class="char-card__name">The Punisher</h3>
+        <p class="char-card__actor">Jon Bernthal</p>
+        <p class="char-card__details">Frank Castle enters Peter's world — an uneasy ally with very different methods. Two heroes, one city, very different definitions of justice.</p>
+        <div class="char-card__tags"><span class="char-card__tag">Uneasy Alliance</span><span class="char-card__tag">Street Level</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="section community" id="community">
+  <div class="section__header reveal">
+    <div class="section__icon">🕸️</div>
+    <h2 class="section__title">THE COMMUNITY</h2>
+    <p class="section__subtitle">Your web awaits — join thousands of Spider-Fans</p>
+  </div>
+  <div class="community__grid reveal">
+    <div class="gallery">
+      <h3>🎨 Fan Art Gallery</h3>
+      <div class="gallery__viewport" id="gallery-viewport">
+        <div class="gallery__slide active" style="background:linear-gradient(135deg,#E62429,#0066CC);">🕷️</div>
+        <div class="gallery__slide" style="background:linear-gradient(135deg,#0066CC,#FFD700);">🦸</div>
+        <div class="gallery__slide" style="background:linear-gradient(135deg,#1A1A1A,#E62429);">🕸️</div>
+        <div class="gallery__slide" style="background:linear-gradient(135deg,#B71C1C,#004C99);">🏙️</div>
+        <div class="gallery__slide" style="background:linear-gradient(135deg,#FFD700,#E62429);">💀</div>
+      </div>
+      <div class="gallery__nav" id="gallery-nav"></div>
+    </div>
+    <div class="community__side">
+      <div class="submit-form">
+        <h3>📤 Submit a Spider-Sighting</h3>
+        <input type="text" id="sighting-location" placeholder="Location (e.g., Times Square)">
+        <textarea id="sighting-desc" placeholder="What did you see?"></textarea>
+        <div class="file-upload" id="file-upload-area">
+          <span>📷 Drop fan art here or click to upload</span>
+          <input type="file" id="sighting-image" accept="image/*">
+        </div>
+        <button class="btn btn--primary" id="submit-sighting" style="width:100%;justify-content:center;">Submit Sighting</button>
+      </div>
+      <div class="poll">
+        <h3>📊 Favorite Redesign?</h3>
+        <div class="poll__option" data-option="spidey"><span>🕷️</span><span style="flex:1;">Spider-Man's New Suit</span><div class="poll__bar"><div class="poll__fill" style="width:42%"></div></div><span class="poll__pct">42%</span></div>
+        <div class="poll__option" data-option="scorpion"><span>🦂</span><span style="flex:1;">Scorpion's Exoskeleton</span><div class="poll__bar"><div class="poll__fill" style="width:28%"></div></div><span class="poll__pct">28%</span></div>
+        <div class="poll__option" data-option="mj"><span>👩‍🦰</span><span style="flex:1;">MJ's New Look</span><div class="poll__bar"><div class="poll__fill" style="width:18%"></div></div><span class="poll__pct">18%</span></div>
+        <div class="poll__option" data-option="punisher"><span>💀</span><span style="flex:1;">Punisher's Return</span><div class="poll__bar"><div class="poll__fill" style="width:12%"></div></div><span class="poll__pct">12%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer reveal">
+  <p class="footer__release">🕷️ Exclusively in Movie Theatres — July 31, 2026 🕷️</p>
+  <div class="footer__social">
+    <a href="#" class="footer__social-link">𝕏</a>
+    <a href="#" class="footer__social-link">📷</a>
+    <a href="#" class="footer__social-link">▶</a>
+    <a href="#" class="footer__social-link">🎵</a>
+    <a href="#" class="footer__social-link">💬</a>
+  </div>
+  <p class="footer__credits">Fan-made community hub. Not affiliated with Marvel Studios or Sony Pictures.<br>Spider-Man &copy; Marvel. Built by fans, for fans. With great power comes great responsibility.</p>
+  <div class="footer__egg" id="footer-egg" title="One More Day...">🕷️</div>
+</footer>
+
+<!-- EASTER EGG MODAL -->
+<div class="egg-panel" id="egg-panel">
+  <button class="egg-panel__close" id="egg-close">✕</button>
+  <div class="egg-panel__content">
+    <h2>📖 ONE MORE DAY</h2>
+    <p>In the 2008 <em>Brand New Day</em> storyline, the world forgot Peter Parker was Spider-Man — just like after <em>No Way Home</em>. The comic gave Peter a fresh start: new job, new friends, new villains. Sound familiar?</p>
+    <p style="margin-top:1rem;"><strong>2008 → 2026.</strong> History doesn't repeat — but it does rhyme.<br><span style="color:var(--gold);">A Brand New Day indeed.</span></p>
+    <p style="margin-top:1rem;font-size:0.7rem;color:var(--text-muted);">P.S. Ned Leeds is still the best guy in the chair. 🪑</p>
+  </div>
+</div>
+
+<!-- SPIDEY ALERT -->
+<div class="spidey-alert" id="spidey-alert">
+  <span style="font-size:1.5rem;">🚨</span>
+  <div><strong style="color:var(--red);">SPIDEY-ALERT!</strong><p style="font-size:0.75rem;color:var(--text-muted);" id="alert-msg">New sighting reported!</p></div>
+</div>
+
+<script>
+/* ============================================================
+   SPIDER-MAN: BRAND NEW DAY — MAIN APP
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// ─── CONSOLE EASTER EGGS ───────────────────────────────────
+console.log('%c🕷️  SPIDER-MAN: BRAND NEW DAY %c| %cJuly 31, 2026',
+  'font-size:1.5em;color:#E62429;', '', 'color:#FFD700;');
+console.log('%c"With great power comes great responsibility."', 'font-style:italic;color:#999;');
+console.log('%cType spiderSense() to check for danger. %cType showEasterEggs() for secrets.',
+  'color:#0066CC;', 'color:#999;');
+
+window.spiderSense = () => {
+  document.body.style.animation = 'glitch 0.3s ease-in-out';
+  setTimeout(() => document.body.style.animation = '', 300);
+  showAlert('Spider-Sense is TINGLING! Danger nearby. Stay vigilant, hero.');
+  console.log('🕷️ TINGLING! Something dangerous is close...');
+};
+window.showEasterEggs = () => {
+  console.log('🥚 HIDDEN SECRETS:');
+  console.log('  1. Click the tiny 🕷️ in the footer corner');
+  console.log('  2. Type "with great power" anywhere on the page');
+  console.log('  3. Click 5 character cards rapidly');
+  console.log('  4. Galaxy Z Flip reference in the tracker feed');
+  console.log('  5. Check the "One More Day" storyline connection');
+};
+
+// ─── BACKGROUND CANVAS ─────────────────────────────────────
+const bgCanvas = $('#bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const particles = [];
+
+function resizeBg() {
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+}
+resizeBg();
+window.addEventListener('resize', resizeBg);
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * bgCanvas.width;
+    this.y = Math.random() * bgCanvas.height;
+    this.size = Math.random() * 2 + 0.5;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = (Math.random() - 0.5) * 0.5;
+    this.alpha = Math.random() * 0.4 + 0.1;
+    this.rgb = Math.random() > 0.5 ? '230,36,41' : '0,102,204';
+  }
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+    if (this.x < 0 || this.x > bgCanvas.width) this.vx *= -1;
+    if (this.y < 0 || this.y > bgCanvas.height) this.vy *= -1;
+  }
+  draw() {
+    bgCtx.beginPath();
+    bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    bgCtx.fillStyle = `rgba(${this.rgb},${this.alpha})`;
+    bgCtx.fill();
+  }
+}
+
+for (let i = 0; i < 70; i++) particles.push(new Particle());
+
+function drawWebLines() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 130) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(particles[i].x, particles[i].y);
+        bgCtx.lineTo(particles[j].x, particles[j].y);
+        bgCtx.strokeStyle = `rgba(230,36,41,${0.07 * (1 - d / 130)})`;
+        bgCtx.lineWidth = 0.5;
+        bgCtx.stroke();
+      }
+    }
+  }
+}
+
+(function bgLoop() {
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawWebLines();
+  requestAnimationFrame(bgLoop);
+})();
+
+// ─── HEADER SCROLL ─────────────────────────────────────────
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const y = window.pageYOffset;
+  $('#header').classList.toggle('hidden', y > lastScroll && y > 200);
+  lastScroll = y;
+});
+
+// ─── MOBILE NAV ────────────────────────────────────────────
+$('#nav-toggle').addEventListener('click', () => $('#main-nav').classList.toggle('open'));
+$$('#main-nav a').forEach(a => a.addEventListener('click', () => $('#main-nav').classList.remove('open')));
+
+// ─── SPIDER-SENSE CLOCK ────────────────────────────────────
+setInterval(() => {
+  $('#sense-status').textContent = 'ACTIVE • ' + new Date().toLocaleTimeString('en-US', { hour12: false });
+}, 1000);
+
+// ─── ACTIVATE SPIDER-SENSE ─────────────────────────────────
+$('#activate-spider-sense').addEventListener('click', () => {
+  document.body.style.animation = 'glitch 0.4s ease-in-out';
+  setTimeout(() => document.body.style.animation = '', 400);
+  const flash = document.createElement('div');
+  flash.style.cssText = 'position:fixed;inset:0;z-index:99998;background:radial-gradient(circle,rgba(230,36,41,0.3),transparent);pointer-events:none;transition:opacity 0.5s;';
+  document.body.appendChild(flash);
+  requestAnimationFrame(() => { flash.style.opacity = '0'; setTimeout(() => flash.remove(), 500); });
+  showAlert('Spider-Sense ACTIVATED! Tracking Spidey across NYC now.');
+  const el = $('#sightings-count');
+  const cur = parseInt(el.textContent.replace(/,/g, ''));
+  animateNum(el, cur, cur + Math.floor(Math.random() * 50) + 1, 800);
+  burstParticles(window.innerWidth / 2, window.innerHeight / 2);
+});
+
+// ─── COUNTDOWN ─────────────────────────────────────────────
+const RELEASE = new Date('2026-07-31T00:00:00-04:00');
+setInterval(() => {
+  const diff = RELEASE - new Date();
+  if (diff <= 0) return;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  $('#cd-days').textContent = String(d).padStart(2, '0');
+  $('#cd-hours').textContent = String(h).padStart(2, '0');
+  $('#cd-mins').textContent = String(m).padStart(2, '0');
+  $('#cd-secs').textContent = String(s).padStart(2, '0');
+}, 1000);
+
+// ─── NUMBER ANIMATION ──────────────────────────────────────
+function animateNum(el, start, end, dur) {
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    el.textContent = Math.floor(start + (end - start) * (1 - Math.pow(1 - p, 3))).toLocaleString();
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+// Random counter bump
+setInterval(() => {
+  const el = $('#sightings-count');
+  const cur = parseInt(el.textContent.replace(/,/g, ''));
+  if (Math.random() > 0.5) animateNum(el, cur, cur + Math.floor(Math.random() * 5) + 1, 600);
+}, 10000);
+
+// ─── TRACKER MAP ───────────────────────────────────────────
+const mapCanvas = $('#map-canvas');
+const mapCtx = mapCanvas.getContext('2d');
+let sightingPins = JSON.parse(localStorage.getItem('spidey-sightings') || 'null') || [
+  { x: 0.46, y: 0.35, location: 'Times Square', time: '2m ago', desc: 'Spidey swinging through billboards!' },
+  { x: 0.52, y: 0.55, location: 'Brooklyn Bridge', time: '15m ago', desc: 'Web-slinging over the East River' },
+  { x: 0.58, y: 0.30, location: 'Forest Hills, Queens', time: '28m ago', desc: 'Possible suit test flight near Peter\'s neighborhood' },
+  { x: 0.44, y: 0.18, location: 'Yankee Stadium', time: '45m ago', desc: 'Scorpion sighting — Spidey intercepted!' },
+  { x: 0.60, y: 0.48, location: 'JFK Airport', time: '1h ago', desc: 'Landed on a plane, then swung away' },
+  { x: 0.50, y: 0.42, location: 'Lower Manhattan', time: '2h ago', desc: 'Stopped a mugging — classic Spidey' },
+];
+
+function savePins() { localStorage.setItem('spidey-sightings', JSON.stringify(sightingPins)); }
+
+function resizeMap() {
+  const rect = mapCanvas.parentElement.getBoundingClientRect();
+  mapCanvas.width = rect.width;
+  mapCanvas.height = rect.height;
+}
+resizeMap();
+window.addEventListener('resize', () => { resizeMap(); drawMap(); });
+
+function drawMap() {
+  const w = mapCanvas.width, h = mapCanvas.height;
+  mapCtx.imageSmoothingEnabled = false;
+  mapCtx.fillStyle = '#1A1A1A';
+  mapCtx.fillRect(0, 0, w, h);
+
+  const gs = Math.max(4, Math.floor(w / 80));
+  mapCtx.strokeStyle = 'rgba(255,255,255,0.03)';
+  mapCtx.lineWidth = 0.5;
+  for (let x = 0; x < w; x += gs) { mapCtx.beginPath(); mapCtx.moveTo(x, 0); mapCtx.lineTo(x, h); mapCtx.stroke(); }
+  for (let y = 0; y < h; y += gs) { mapCtx.beginPath(); mapCtx.moveTo(0, y); mapCtx.lineTo(w, y); mapCtx.stroke(); }
+
+  mapCtx.fillStyle = 'rgba(0,102,204,0.12)';
+  mapCtx.fillRect(w * 0.45, h * 0.25, w * 0.12, h * 0.5);
+  mapCtx.fillRect(w * 0.50, h * 0.40, w * 0.15, h * 0.35);
+  mapCtx.fillRect(w * 0.55, h * 0.25, w * 0.18, h * 0.3);
+  mapCtx.fillRect(w * 0.42, h * 0.10, w * 0.20, h * 0.2);
+
+  mapCtx.fillStyle = 'rgba(255,255,255,0.35)';
+  mapCtx.font = `${Math.max(8, gs * 2)}px "Bebas Neue", sans-serif`;
+  mapCtx.fillText('MANHATTAN', w * 0.43, h * 0.5);
+  mapCtx.fillText('BROOKLYN', w * 0.52, h * 0.6);
+  mapCtx.fillText('QUEENS', w * 0.57, h * 0.4);
+  mapCtx.fillText('BRONX', w * 0.44, h * 0.2);
+
+  sightingPins.forEach((pin, i) => {
+    const px = pin.x * w, py = pin.y * h;
+    const pulse = Math.sin(Date.now() / 1000 + i) * 0.3 + 0.7;
+    mapCtx.fillStyle = `rgba(230,36,41,${0.3 * pulse})`;
+    mapCtx.beginPath(); mapCtx.arc(px, py, 12, 0, Math.PI * 2); mapCtx.fill();
+    mapCtx.fillStyle = '#E62429';
+    mapCtx.fillRect(px - 3, py - 3, 6, 6);
+    mapCtx.fillStyle = '#FFD700';
+    mapCtx.fillRect(px - 1, py - 1, 2, 2);
+  });
+  requestAnimationFrame(drawMap);
+}
+drawMap();
+
+function renderFeed() {
+  const feed = $('#sightings-feed');
+  feed.querySelectorAll('.sighting-card').forEach(c => c.remove());
+  sightingPins.slice().reverse().forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'sighting-card';
+    card.innerHTML = `<div class="sighting-card__location">📍 ${p.location}</div><div class="sighting-card__time">${p.time}</div><div class="sighting-card__desc">${p.desc}</div>`;
+    feed.appendChild(card);
+  });
+}
+renderFeed();
+
+$('#submit-sighting').addEventListener('click', () => {
+  const loc = $('#sighting-location').value.trim();
+  const desc = $('#sighting-desc').value.trim();
+  if (!loc || !desc) return showAlert('Fill in both fields, hero!');
+  sightingPins.push({ x: 0.4 + Math.random() * 0.25, y: 0.15 + Math.random() * 0.6, location: loc, time: 'Just now', desc });
+  if (sightingPins.length > 25) sightingPins.shift();
+  savePins(); renderFeed();
+  $('#sighting-location').value = ''; $('#sighting-desc').value = '';
+  showAlert(`Sighting at ${loc} reported! 🕸️`);
+});
+
+// ─── FILE UPLOAD ───────────────────────────────────────────
+$('#file-upload-area').addEventListener('click', () => $('#sighting-image').click());
+$('#file-upload-area').addEventListener('dragover', e => { e.preventDefault(); e.currentTarget.style.borderColor = 'var(--red)'; });
+$('#file-upload-area').addEventListener('dragleave', e => { e.currentTarget.style.borderColor = ''; });
+$('#file-upload-area').addEventListener('drop', e => {
+  e.preventDefault(); e.currentTarget.style.borderColor = '';
+  const f = e.dataTransfer.files[0];
+  if (f?.type.startsWith('image/')) e.currentTarget.querySelector('span').textContent = `📷 ${f.name}`;
+});
+$('#sighting-image').addEventListener('change', e => {
+  if (e.target.files[0]) $('#file-upload-area').querySelector('span').textContent = `📷 ${e.target.files[0].name}`;
+});
+
+// ─── SPIDEY ALERT ──────────────────────────────────────────
+let alertTimer;
+function showAlert(msg) {
+  const el = $('#spidey-alert');
+  $('#alert-msg').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(() => el.classList.remove('show'), 4000);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('🕷️ Spidey-Alert!', { body: msg });
+  }
+}
+setTimeout(() => { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); }, 8000);
+
+// ─── COMIC CREATOR ─────────────────────────────────────────
+const comicCanvas = $('#comic-canvas');
+const comicCtx = comicCanvas.getContext('2d');
+const comicOverlay = $('#comic-overlay');
+
+function drawHalftone(ctx, w, h) {
+  ctx.fillStyle = 'rgba(0,0,0,0.07)';
+  for (let y = 0; y < h; y += 5) {
+    for (let x = 0; x < w; x += 5) {
+      ctx.beginPath();
+      ctx.arc(x + ((y / 5) % 2) * 2.5, y, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawPanelBorder(ctx, w, h) {
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, w - 6, h - 6);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(6, 6, w - 12, h - 12);
+}
+
+function genComic() {
+  const scene = $('#comic-scene').value || 'Spider-Man swings through NYC';
+  const text = $('#comic-text').value || '';
+  const style = $('#comic-style').value;
+  const w = comicCanvas.width, h = comicCanvas.height;
+  comicCtx.clearRect(0, 0, w, h);
+
+  const gradients = {
+    noir: ['#1a1a2e', '#16213e', '#0f3460'],
+    pop: ['#FFD700', '#E62429', '#0066CC'],
+    sketch: ['#F5F0E8', '#F5F0E8', '#F5F0E8'],
+    neon: ['#0a0a2e', '#1a0a2e', '#1a0a2e'],
+    classic: ['#87CEEB', '#E8D5B7', '#C4A882'],
+  };
+  const grad = comicCtx.createLinearGradient(0, 0, 0, h);
+  gradients[style].forEach((c, i) => grad.addColorStop(i / 2, c));
+  comicCtx.fillStyle = grad;
+  comicCtx.fillRect(0, 0, w, h);
+
+  // Skyline
+  comicCtx.fillStyle = style === 'neon' ? '#0d0d1a' : '#1a1a2e';
+  const bldgs = Array.from({ length: 20 }, (_, i) => ({
+    x: i * 40, w: 25 + Math.random() * 35, h: 150 + Math.random() * 250
+  }));
+  bldgs.forEach(b => comicCtx.fillRect(b.x, h - b.h, b.w, b.h));
+
+  // Windows
+  bldgs.forEach(b => {
+    for (let wy = h - b.h + 8; wy < h - 8; wy += 14) {
+      for (let wx = b.x + 4; wx < b.x + b.w - 4; wx += 10) {
+        if (Math.random() > 0.45) {
+          comicCtx.fillStyle = style === 'neon' ? ['#FFD700','#00FFFF','#FF69B4'][Math.floor(Math.random()*3)] : `rgba(255,215,0,${Math.random()*0.4+0.15})`;
+          comicCtx.fillRect(wx, wy, 5, 7);
+        }
+      }
+    }
+  });
+
+  // Moon
+  if (style !== 'sketch') {
+    comicCtx.fillStyle = style === 'neon' ? '#FF69B4' : '#FFD700';
+    comicCtx.beginPath(); comicCtx.arc(w * 0.8, h * 0.2, 45, 0, Math.PI * 2); comicCtx.fill();
+    comicCtx.fillStyle = style === 'neon' ? '#0a0a2e' : '#16213e';
+    comicCtx.beginPath(); comicCtx.arc(w * 0.82, h * 0.18, 38, 0, Math.PI * 2); comicCtx.fill();
+  }
+
+  // Spidey silhouette
+  comicCtx.fillStyle = '#E62429';
+  comicCtx.beginPath(); comicCtx.ellipse(w * 0.3, h * 0.35, 16, 10, 0.3, 0, Math.PI * 2); comicCtx.fill();
+  comicCtx.beginPath(); comicCtx.arc(w * 0.3 + 10, h * 0.35 - 14, 9, 0, Math.PI * 2); comicCtx.fill();
+  comicCtx.strokeStyle = '#fff'; comicCtx.lineWidth = 1.5; comicCtx.setLineDash([4, 4]);
+  comicCtx.beginPath(); comicCtx.moveTo(w * 0.3 + 14, h * 0.35 - 4);
+  comicCtx.quadraticCurveTo(w * 0.5, h * 0.05, w * 0.75, h * 0.08); comicCtx.stroke();
+  comicCtx.setLineDash([]);
+
+  drawHalftone(comicCtx, w, h);
+  drawPanelBorder(comicCtx, w, h);
+
+  comicOverlay.classList.toggle('on', !!text);
+  if (text) {
+    comicOverlay.textContent = text;
+    comicOverlay.style.color = style === 'neon' ? '#FFD700' : '#000';
+    comicOverlay.style.textShadow = style === 'neon' ? '0 0 10px #FFD700' : '3px 3px 0 #E62429';
+  }
+}
+genComic();
+
+$('#gen-comic').addEventListener('click', () => {
+  $('#comic-area').style.animation = 'glitch 0.3s ease-in-out';
+  setTimeout(() => $('#comic-area').style.animation = '', 300);
+  genComic();
+  if (Math.random() > 0.5) triggerSFX(['POW!','BAM!','THWIP!','ZOOM!'][Math.floor(Math.random()*4)], $('#comic-area'));
+});
+
+// ─── SFX ───────────────────────────────────────────────────
+let audioCtx;
+function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+
+function playSFX(sfx) {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  const configs = {
+    'POW!': { type: 'square', freq: [200, 80], dur: 0.3, vol: 0.12 },
+    'BAM!': { type: 'sawtooth', freq: [150, 50], dur: 0.4, vol: 0.15 },
+    'THWIP!': { type: 'sine', freq: [800, 1200], dur: 0.15, vol: 0.06 },
+    'WHAM!': { type: 'triangle', freq: [300, 100], dur: 0.25, vol: 0.12 },
+    'ZOOM!': { type: 'sine', freq: [400, 1000], dur: 0.3, vol: 0.08 },
+    'CRASH!': { type: 'sawtooth', freq: [100, 30], dur: 0.5, vol: 0.18 },
+  };
+  const cfg = configs[sfx] || configs['POW!'];
+  osc.type = cfg.type;
+  gain.gain.setValueAtTime(cfg.vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.dur);
+  osc.frequency.setValueAtTime(cfg.freq[0], now);
+  osc.frequency.exponentialRampToValueAtTime(cfg.freq[1], now + cfg.dur);
+  osc.start(now); osc.stop(now + cfg.dur + 0.05);
+}
+
+function triggerSFX(sfx, el) {
+  const div = document.createElement('div');
+  div.className = 'sfx-pop'; div.textContent = sfx;
+  const rect = el.getBoundingClientRect();
+  div.style.left = (rect.left + rect.width / 2) + 'px';
+  div.style.top = (rect.top + rect.height / 2) + 'px';
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 1000);
+  playSFX(sfx);
+}
+
+$$('.sfx-btn').forEach(btn => {
+  btn.addEventListener('click', e => triggerSFX(btn.dataset.sfx, e.target));
+});
+
+$('#export-comic').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.download = 'spidey-comic.png'; a.href = comicCanvas.toDataURL();
+  a.click(); showAlert('Comic exported! Share it with the Spider-Verse! 🎨');
+});
+
+// ─── SOCIAL FEED ───────────────────────────────────────────
+const samplePosts = [
+  { user: 'WebHead_NYC', handle: '@webhead', avatar: 'W', time: '2m', content: 'The new Brand New Day trailer! The suit looks INSANE with that raised webbing! 🕷️🔥', likes: 142, comments: 38, liked: false },
+  { user: 'SpideyFanatic', handle: '@spideyfan', avatar: 'S', time: '15m', content: 'Scorpion\'s exoskeleton is growing on me. That mechanical tail looks brutal!', likes: 89, comments: 24, liked: false },
+  { user: 'MJ_Stan', handle: '@mjstan', avatar: 'M', time: '28m', content: 'ZENDAYA WITH RED HAIR. That is all. ❤️👩‍🦰', likes: 256, comments: 67, liked: true },
+  { user: 'PunisherWatch', handle: '@frankcastle', avatar: 'P', time: '42m', content: 'Bernthal is BACK. The Spidey/Punisher team-up will be the grittiest MCU moment.', likes: 178, comments: 45, liked: false },
+  { user: 'DailyBugleNet', handle: '@dailybugle', avatar: 'D', time: '1h', content: 'Spider-Man menace spotted near Times Square! 📰 (We kid — we love Spidey really)', likes: 312, comments: 92, liked: false },
+  { user: 'HollandEra', handle: '@tomhollandfp', avatar: 'T', time: '1h', content: 'Tom says this suit is a "Spider-Child" of all three suits. Raimi webbing + Webb shooters = perfect 🤌', likes: 198, comments: 53, liked: false },
+  { user: 'ComicsCodex', handle: '@comicscodex', avatar: 'C', time: '3h', content: 'Hot take: Brand New Day (2008) is the most underrated Spider-Man run. The movie pulling from it is brilliant.', likes: 145, comments: 88, liked: false },
+];
+
+const trending = [
+  { topic: '#BrandNewDay', count: '24.5K' },
+  { topic: '#SpiderMan4', count: '18.2K' },
+  { topic: 'Scorpion Suit', count: '12.8K' },
+  { topic: 'Raised Webbing', count: '9.4K' },
+  { topic: 'MJ Red Hair', count: '7.1K' },
+];
+
+function renderPosts(filter = 'latest') {
+  const container = $('#feed-posts');
+  let posts = [...samplePosts];
+  if (filter === 'trending') posts.sort((a, b) => b.likes - a.likes);
+  else if (filter === 'sightings') {
+    posts = sightingPins.slice(-8).reverse().map(p => ({
+      user: 'SpideyTracker', handle: '@spideytracker', avatar: 'S', time: p.time,
+      content: `📍 ${p.location}: ${p.desc}`, likes: Math.floor(Math.random() * 50) + 5,
+      comments: Math.floor(Math.random() * 10), liked: false,
+    }));
+  }
+  container.innerHTML = posts.map((p, i) => `
+    <div class="post">
+      <div class="post__header">
+        <div class="post__avatar">${p.avatar}</div>
+        <div><span class="post__user">${p.user}</span> <span class="post__handle">${p.handle}</span></div>
+        <span class="post__time">${p.time}</span>
+      </div>
+      <div class="post__content">${p.content}</div>
+      <div class="post__actions">
+        <button class="post__action${p.liked ? ' liked' : ''}" data-action="like" data-idx="${i}">❤️ <span>${p.likes}</span></button>
+        <button class="post__action" data-action="comment" data-idx="${i}">💬 <span>${p.comments}</span></button>
+        <button class="post__action" data-action="share" data-idx="${i}">🔄 Share</button>
+        <button class="post__action" data-action="save" data-idx="${i}">🔖 Save</button>
+      </div>
+    </div>`).join('');
+
+  container.querySelectorAll('.post__action').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      if (action === 'like') {
+        btn.classList.toggle('liked');
+        const span = btn.querySelector('span');
+        span.textContent = parseInt(span.textContent) + (btn.classList.contains('liked') ? 1 : -1);
+        if (btn.classList.contains('liked')) triggerSFX('POW!', btn);
+      } else if (action === 'comment') showAlert('Comments opening soon! 💬');
+      else if (action === 'share') showAlert('Shared to the Spider-Verse! 🕸️');
+      else if (action === 'save') {
+        const saved = btn.textContent.includes('Saved');
+        btn.innerHTML = saved ? '🔖 Save' : '🔖 Saved!';
+        showAlert(saved ? 'Removed from bookmarks' : 'Bookmarked! 🔖');
+      }
+    });
+  });
+}
+
+$$('.feed__tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    $$('.feed__tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderPosts(tab.dataset.tab);
+  });
+});
+
+$('#trending-list').innerHTML = trending.map((t, i) =>
+  `<div class="trending-item"><span class="trending-item__rank">${i+1}</span><span>${t.topic}</span><span class="trending-item__count">${t.count}</span></div>`
+).join('');
+renderPosts();
+
+// ─── GALLERY ───────────────────────────────────────────────
+const slides = $$('.gallery__slide');
+const navContainer = $('#gallery-nav');
+navContainer.innerHTML = Array.from(slides, (_, i) =>
+  `<button class="gallery__dot${i===0?' active':''}" data-slide="${i}"></button>`
+).join('');
+
+navContainer.querySelectorAll('.gallery__dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    const idx = parseInt(dot.dataset.slide);
+    slides.forEach(s => s.classList.remove('active'));
+    navContainer.querySelectorAll('.gallery__dot').forEach(d => d.classList.remove('active'));
+    slides[idx].classList.add('active');
+    dot.classList.add('active');
+  });
+});
+
+let galleryIdx = 0;
+setInterval(() => {
+  galleryIdx = (galleryIdx + 1) % slides.length;
+  slides.forEach(s => s.classList.remove('active'));
+  navContainer.querySelectorAll('.gallery__dot').forEach(d => d.classList.remove('active'));
+  slides[galleryIdx].classList.add('active');
+  navContainer.querySelectorAll('.gallery__dot')[galleryIdx].classList.add('active');
+}, 4000);
+
+// ─── POLL ──────────────────────────────────────────────────
+$$('.poll__option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    if (opt.classList.contains('voted')) return;
+    $$('.poll__option').forEach(o => o.classList.remove('voted'));
+    opt.classList.add('voted');
+    showAlert('Vote registered! Thanks, hero! 🗳️');
+  });
+});
+
+// ─── REVEAL ON SCROLL ──────────────────────────────────────
+new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }).observe
+  ? null : null;
+$$('.reveal').forEach(el => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 }).observe(el);
+});
+
+// ─── WEB-SHOOTER ON CLICK ──────────────────────────────────
+let rapidClicks = 0;
+document.addEventListener('click', e => {
+  if (e.target.closest('button, a, input, textarea, select, .poll__option, .feed__tab, .gallery__dot')) return;
+  rapidClicks++;
+  if (rapidClicks === 5) { rapidClicks = 0; showAlert('🕸️ Web-shooter overheated! Give it a second, tiger.'); }
+  setTimeout(() => { if (rapidClicks > 0) rapidClicks = 0; }, 2000);
+  shootWeb(e.clientX, e.clientY);
+});
+
+function shootWeb(x, y) {
+  const proj = document.createElement('div');
+  proj.style.cssText = `position:fixed;pointer-events:none;z-index:99998;width:5px;height:5px;background:rgba(255,255,255,0.8);border-radius:50%;left:${x}px;top:${y}px;`;
+  document.body.appendChild(proj);
+
+  const targetY = y + 100 + Math.random() * 200;
+  proj.animate([
+    { transform: 'translate(0,0) scale(1)', opacity: 1 },
+    { transform: `translate(${(Math.random()-0.5)*50}px,${targetY-y}px) scale(0.3)`, opacity: 0 }
+  ], { duration: 400, easing: 'ease-out', fill: 'forwards' });
+
+  setTimeout(() => proj.remove(), 500);
+  playSFX('THWIP!');
+}
+
+// ─── PARTICLE BURST ────────────────────────────────────────
+function burstParticles(x, y) {
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    const angle = (Math.PI * 2 * i) / 18;
+    const dist = 40 + Math.random() * 70;
+    const rgb = [['230,36,41'], ['0,102,204'], ['255,215,0']][i % 3];
+    p.style.cssText = `position:fixed;pointer-events:none;z-index:99998;width:${2+Math.random()*3}px;height:${2+Math.random()*3}px;background:rgb(${rgb});border-radius:50%;left:${x}px;top:${y}px;`;
+    document.body.appendChild(p);
+    p.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) scale(0)`, opacity: 0 }
+    ], { duration: 500 + Math.random() * 300, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => p.remove(), 900);
+  }
+}
+
+// ─── EASTER EGGS ───────────────────────────────────────────
+$('#footer-egg').addEventListener('click', () => { $('#egg-panel').classList.add('on'); playSFX('BAM!'); });
+$('#egg-close').addEventListener('click', () => $('#egg-panel').classList.remove('on'));
+
+let typedBuf = '';
+document.addEventListener('keydown', e => {
+  typedBuf += e.key.toLowerCase();
+  if (typedBuf.length > 30) typedBuf = typedBuf.slice(-30);
+  if (typedBuf.includes('with great power')) {
+    typedBuf = '';
+    document.body.style.animation = 'glitch 0.5s ease-in-out';
+    setTimeout(() => document.body.style.animation = '', 500);
+    showAlert('🕷️ "With great power comes great responsibility." — Uncle Ben');
+    burstParticles(window.innerWidth / 2, window.innerHeight / 2);
+    $$('.section__title').forEach(t => { const orig = t.textContent; t.textContent = 'WITH GREAT POWER...'; t.style.color = 'var(--red)'; setTimeout(() => { t.textContent = orig; t.style.color = ''; }, 3000); });
+  }
+});
+
+let cardClicks = 0;
+$$('.char-card').forEach(c => {
+  c.addEventListener('click', () => {
+    cardClicks++;
+    if (cardClicks >= 5) { cardClicks = 0; showAlert('🕸️ SPIDER-VERSE ACTIVATED! You assembled the team!'); burstParticles(window.innerWidth/2, window.innerHeight/2); }
+    setTimeout(() => { if (cardClicks > 0) cardClicks = 0; }, 3000);
+  });
+});
+
+// ─── SIMULATED LIVE UPDATES ────────────────────────────────
+setInterval(() => {
+  const el = $('#sightings-count');
+  const cur = parseInt(el.textContent.replace(/,/g, ''));
+  if (Math.random() > 0.6) animateNum(el, cur, cur + Math.floor(Math.random() * 3) + 1, 400);
+
+  if (Math.random() > 0.88) {
+    const locs = ['Central Park', 'Empire State', 'Grand Central', 'Hell\'s Kitchen', 'SoHo', 'Harlem', 'Staten Island Ferry'];
+    const loc = locs[Math.floor(Math.random() * locs.length)];
+    sightingPins.push({ x: 0.4+Math.random()*0.25, y: 0.15+Math.random()*0.6, location: loc, time: 'Just now', desc: ['Spotted swinging!','Stopped a thief!','Helped someone!','On a water tower!','Intercepted Scorpion!'][Math.floor(Math.random()*5)] });
+    if (sightingPins.length > 20) sightingPins.shift();
+    savePins(); renderFeed();
+  }
+}, 15000);
+
+// ─── INIT ──────────────────────────────────────────────────
+const daysLeft = Math.ceil((RELEASE - new Date()) / 86400000);
+console.log(`%c🕸️  ${daysLeft} days until Brand New Day!`, 'color:#FFD700;font-size:1.1em;');
+console.log('%cReady to track Spidey. The city is watching.', 'color:#999;');
+</script>
+</body>
+</html>
